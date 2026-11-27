@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Agenda — Salão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const OPEN_HOUR = 8, CLOSE_HOUR = 21, SLOT_MIN = 30, PX_PER_MIN = 1.1;
+    const STATUS_BG = {
+      agendado: 'bg-gray-100 border-gray-300 text-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600',
+      confirmado: 'bg-brand-50 border-brand-300 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',
+      em_atendimento: 'bg-warning-50 border-warning-300 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400',
+      concluido: 'bg-success-50 border-success-300 text-success-700 dark:bg-success-500/15 dark:text-success-400',
+      cancelado: 'bg-error-50 border-error-200 text-error-600 line-through opacity-70 dark:bg-error-500/10',
+    };
+
+    let dayKey = Query.ymd(new Date());
+    let selectedId = null;
+
+    function shiftDay(delta) {
+      const d = Query.dateFromYmd(dayKey);
+      d.setDate(d.getDate() + delta);
+      dayKey = Query.ymd(d);
+    }
+
+    function scheduleGrid() {
+      const t = UI.t, icon = UI.icon, st = Salon.get();
+      const pros = st.professionals.filter((p) => p.active);
+      const dayAppts = Query.appointmentsForDay(st.appointments, dayKey);
+      const parts = dayKey.split('-').map(Number);
+      const weekday = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+      const totalMin = (CLOSE_HOUR - OPEN_HOUR) * 60;
+      const gridHeight = totalMin * PX_PER_MIN;
+
+      let gutter = '<div class="sticky left-0 z-10 w-16 shrink-0 border-r border-themed surface-card"><div class="h-16 border-b border-themed"></div><div class="relative" style="height:' + gridHeight + 'px">';
+      for (let h = OPEN_HOUR; h <= CLOSE_HOUR; h++) {
+        gutter += '<div class="absolute right-2 -translate-y-1/2 text-xs text-muted" style="top:' + (h - OPEN_HOUR) * 60 * PX_PER_MIN + 'px">' + String(h).padStart(2, '0') + ':00</div>';
+      }
+      gutter += '</div></div>';
+
+      const cols = pros.map((pro) => {
+        const window = pro.schedule[weekday];
+        let cells = '';
+        for (let h = OPEN_HOUR; h < CLOSE_HOUR; h++) {
+          for (let half = 0; half < 2; half++) {
+            const cellMin = (h - OPEN_HOUR) * 60 + half * SLOT_MIN;
+            const inWindow = window && h >= window[0] && h < window[1];
+            const time = String(h).padStart(2, '0') + ':' + (half ? '30' : '00');
+            cells += '<button type="button" ' + (inWindow ? 'data-create-pro="' + pro.id + '" data-create-time="' + time + '"' : 'disabled') +
+              ' class="absolute left-0 w-full border-b border-dashed border-[color:var(--tx-border-subtle)] transition ' +
+              (inWindow ? 'hover:bg-brand-50/60 dark:hover:bg-brand-500/10' : 'bg-gray-50/70 dark:bg-gray-900/40') + '" style="top:' + cellMin * PX_PER_MIN + 'px;height:' + SLOT_MIN * PX_PER_MIN + 'px"></button>';
+          }
+        }
+        const blocks = dayAppts.filter((a) => a.professionalId === pro.id).map((a) => {
+          const d = new Date(a.datetime);
+          const top = (d.getHours() * 60 + d.getMinutes() - OPEN_HOUR * 60) * PX_PER_MIN;
+          const height = Math.max(a.duration * PX_PER_MIN - 2, 18);
+          const svc = Query.serviceById(st.services, a.serviceId);
+          const cli = Query.clientById(st.clients, a.clientId);
+          return '<button type="button" data-appt="' + a.id + '" class="absolute left-1 right-1 overflow-hidden rounded-md border px-2 py-1 text-left text-xs transition hover:shadow-theme-sm ' + STATUS_BG[a.status] + '" style="top:' + top + 'px;height:' + height + 'px">' +
+            '<p class="truncate font-semibold">' + (svc ? svc.name : '') + '</p><p class="truncate opacity-80">' + (cli ? cli.name : '') + '</p></button>';
+        }).join('');
+        return '<div class="w-48 shrink-0 border-r border-themed last:border-r-0">' +
+          '<div class="flex h-16 items-center gap-2 border-b border-themed px-3">' + UI.avatar({ src: pro.avatar, name: pro.name, size: 'sm' }) + '<div class="min-w-0"><p class="truncate text-sm font-medium text-heading">' + pro.name.split(' ')[0] + '</p><p class="truncate text-xs text-muted">' + t('specialties.' + pro.specialty) + '</p></div></div>' +
+          '<div class="relative" style="height:' + gridHeight + 'px">' + cells + blocks + '</div></div>';
+      }).join('');
+
+      return '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto"><div class="flex min-w-max">' + gutter + cols + '</div></div>' +
+        '<p class="border-t border-themed px-4 py-2 text-xs text-muted">' + t('agenda.nowLine') + '</p></div>';
+    }
+
+    function startAttendance(a) {
+      const cmd = Salon.openCommand(a.clientId, a.professionalId, a.id);
+      UI.notify(UI.t('agenda.startedCommand', { code: cmd.code }), 'success');
+      window.location.href = 'app-comandas.html';
+    }
+
+    function openCreateModal(proId, time) {
+      const t = UI.t, st = Salon.get();
+      const pros = st.professionals.filter((p) => p.active);
+      const sel = (label, name, options, val) =>
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><select name="' + name + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring">' +
+        options.map((o) => '<option value="' + o.v + '"' + (String(o.v) === String(val) ? ' selected' : '') + '>' + o.l + '</option>').join('') + '</select></div>';
+      const fld = (label, name, type, val) => '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><input name="' + name + '" type="' + type + '" value="' + val + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring"/></div>';
+
+      const body =
+        '<form data-create class="space-y-4">' +
+        sel(t('agenda.modal.client'), 'clientId', st.clients.map((c) => ({ v: c.id, l: c.name })), st.clients[0] && st.clients[0].id) +
+        sel(t('agenda.modal.service'), 'serviceId', st.services.map((s) => ({ v: s.id, l: s.name })), st.services[0] && st.services[0].id) +
+        sel(t('agenda.modal.professional'), 'professionalId', pros.map((p) => ({ v: p.id, l: p.name })), proId || (pros[0] && pros[0].id)) +
+        '<div class="grid grid-cols-2 gap-4">' + fld(t('agenda.modal.date'), 'date', 'date', dayKey) + fld(t('agenda.modal.time'), 'time', 'time', time || '09:00') + '</div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('agenda.modal.notes') + '</label><textarea name="notes" rows="2" class="w-full rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body focus-ring"></textarea></div></form>';
+      const footer =
+        '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-create-save class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>';
+
+      let modalEl = document.getElementById('create-modal');
+      if (modalEl) modalEl.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.modal('create-modal', { title: t('agenda.modal.createTitle'), body: body, footer: footer, size: 'md' }));
+      UI.openModal('create-modal');
+      document.querySelector('#create-modal [data-create-save]').addEventListener('click', () => {
+        const f = document.querySelector('#create-modal [data-create]');
+        const svc = Query.serviceById(st.services, Number(f.serviceId.value));
+        if (!svc) return;
+        const parts = f.time.value.split(':').map(Number);
+        const dt = Query.dateFromYmd(f.date.value);
+        dt.setHours(parts[0], parts[1], 0, 0);
+        Salon.bookAppointment({ serviceId: svc.id, professionalId: Number(f.professionalId.value), clientId: Number(f.clientId.value), datetime: dt.toISOString(), duration: svc.duration, price: svc.price, status: 'agendado', notes: f.notes.value });
+        UI.notify(t('agenda.modal.created'), 'success');
+        UI.closeModal('create-modal');
+        window.renderPage();
+      });
+    }
+
+    function openDetailModal(a) {
+      const t = UI.t, icon = UI.icon, st = Salon.get();
+      const svc = Query.serviceById(st.services, a.serviceId);
+      const pro = Query.professionalById(st.professionals, a.professionalId);
+      const cli = Query.clientById(st.clients, a.clientId);
+      const row = (l, v) => '<div class="flex items-center justify-between text-sm"><span class="text-muted">' + l + '</span><span class="font-medium text-heading">' + v + '</span></div>';
+
+      let actions = '';
+      if (a.status === 'agendado') actions += '<button type="button" data-act="confirm" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-themed px-3 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('check', { size: 15 }) + ' ' + t('agenda.actions.confirm') + '</button>';
+      if ((a.status === 'agendado' || a.status === 'confirmado') && !a.commandId) actions += '<button type="button" data-act="start" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('scissors', { size: 15 }) + ' ' + t('agenda.actions.start') + '</button>';
+      if (a.commandId) actions += '<button type="button" data-act="view-command" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('receipt', { size: 15 }) + ' ' + t('agenda.actions.viewCommand') + '</button>';
+      if (a.status !== 'cancelado' && a.status !== 'concluido') actions += '<button type="button" data-act="cancel" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-error-200 px-3 text-sm font-medium text-error-600 hover:bg-error-50 dark:hover:bg-error-500/10">' + icon('x', { size: 15 }) + ' ' + t('agenda.actions.cancel') + '</button>';
+
+      const body = '<div class="space-y-4">' +
+        '<div class="flex items-center justify-between"><span class="text-sm text-muted">' + t('common.status') + '</span>' + UI.statusPill(a.status) + '</div>' +
+        row(t('agenda.modal.client'), cli ? cli.name : '—') +
+        row(t('agenda.modal.professional'), pro ? pro.name : '—') +
+        '<div class="flex flex-wrap gap-2 border-t border-themed pt-4">' + actions + '</div></div>';
+
+      let modalEl = document.getElementById('detail-modal');
+      if (modalEl) modalEl.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.modal('detail-modal', { title: svc ? svc.name : '', subtitle: UI.fmtTime(a.datetime), body: body, size: 'sm' }));
+      UI.openModal('detail-modal');
+      document.querySelectorAll('#detail-modal [data-act]').forEach((el) => el.addEventListener('click', () => {
+        const act = el.getAttribute('data-act');
+        if (act === 'confirm') { Salon.setAppointmentStatus(a.id, 'confirmado'); UI.closeModal('detail-modal'); window.renderPage(); }
+        else if (act === 'cancel') { Salon.setAppointmentStatus(a.id, 'cancelado'); UI.closeModal('detail-modal'); window.renderPage(); }
+        else if (act === 'view-command') { window.location.href = 'app-comandas.html'; }
+        else if (act === 'start') { UI.closeModal('detail-modal'); startAttendance(a); }
+      }));
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const dayLabel = Query.dateFromYmd(dayKey).toLocaleDateString(UI.lang(), { weekday: 'long', day: 'numeric', month: 'long' });
+      const action = '<button type="button" data-new class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 18 }) + ' ' + t('agenda.newAppointment') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('agenda.title'), subtitle: t('agenda.subtitle'), action: action }) +
+        '<div class="mb-5 flex items-center gap-3">' +
+        '<button type="button" data-day="-1" class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('chevron-left', { size: 16 }) + '</button>' +
+        '<span class="min-w-48 text-center text-sm font-semibold capitalize text-heading">' + dayLabel + '</span>' +
+        '<button type="button" data-day="1" class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('chevron-right', { size: 16 }) + '</button>' +
+        '<button type="button" data-today class="ml-1 rounded-lg border border-themed px-3 py-1.5 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('agenda.today') + '</button>' +
+        '</div>' + scheduleGrid();
+
+      const page = document.getElementById('page');
+      page.querySelectorAll('[data-day]').forEach((el) => el.addEventListener('click', () => { shiftDay(Number(el.getAttribute('data-day'))); window.renderPage(); }));
+      page.querySelector('[data-today]').addEventListener('click', () => { dayKey = Query.ymd(new Date()); window.renderPage(); });
+      page.querySelector('[data-new]').addEventListener('click', () => openCreateModal());
+      page.querySelectorAll('[data-create-pro]').forEach((el) => el.addEventListener('click', () => openCreateModal(Number(el.getAttribute('data-create-pro')), el.getAttribute('data-create-time'))));
+      page.querySelectorAll('[data-appt]').forEach((el) => el.addEventListener('click', () => {
+        const a = Salon.get().appointments.find((x) => x.id === Number(el.getAttribute('data-appt')));
+        if (a) openDetailModal(a);
+      }));
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

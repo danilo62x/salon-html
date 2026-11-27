@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Sobre — Salão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const VALUES = [
+      { key: 'care', icon: 'heart' },
+      { key: 'quality', icon: 'sparkles' },
+      { key: 'trust', icon: 'shield-check' },
+    ];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      document.getElementById('tx-main').innerHTML =
+        '<section class="border-b border-themed surface-card"><div class="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 lg:px-8">' +
+        '<h1 class="text-title-md font-bold text-heading">' + t('about.title') + '</h1><p class="mt-4 text-lg text-muted">' + t('about.subtitle') + '</p></div></section>' +
+        '<section class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">' +
+        '<img src="https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800&h=600&fit=crop&q=70&auto=format" alt="" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-theme-lg"/>' +
+        '<div class="space-y-5 text-body"><p>' + t('about.body1') + '</p><p>' + t('about.body2') + '</p></div></section>' +
+        '<section class="border-t border-themed surface-card"><div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">' +
+        '<h2 class="text-center text-title-sm font-bold text-heading">' + t('about.values.title') + '</h2>' +
+        '<div class="mt-12 grid gap-6 md:grid-cols-3">' + VALUES.map((v) =>
+          '<div class="surface-card rounded-2xl border p-6 text-center"><span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(v.icon, { size: 26 }) + '</span>' +
+          '<h3 class="mt-5 font-semibold text-heading">' + t('about.values.' + v.key + '.title') + '</h3><p class="mt-2 text-sm text-muted">' + t('about.values.' + v.key + '.desc') + '</p></div>'
+        ).join('') + '</div></div></section>';
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

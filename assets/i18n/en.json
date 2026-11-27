@@ -1,0 +1,406 @@
+{
+  "brand": "Studio Bella",
+  "common": {
+    "search": "Search",
+    "noResults": "No results found",
+    "previous": "Previous",
+    "next": "Next",
+    "continue": "Continue",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "delete": "Delete",
+    "remove": "Remove",
+    "add": "Add",
+    "all": "All",
+    "none": "None",
+    "theme": "Theme",
+    "loading": "Loading...",
+    "actions": "Actions",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "at": "at",
+    "of": "of",
+    "date": "Date",
+    "time": "Time",
+    "total": "Total",
+    "minutes": "min",
+    "active": "Active",
+    "inactive": "Inactive",
+    "status": "Status",
+    "name": "Name",
+    "price": "Price",
+    "duration": "Duration",
+    "category": "Category",
+    "optional": "optional"
+  },
+  "nav": {
+    "services": "Services",
+    "professionals": "Team",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Sign in",
+    "book": "Book now",
+    "dashboard": "Dashboard"
+  },
+  "appNav": {
+    "operation": "Operation",
+    "catalog": "Records",
+    "insights": "Management",
+    "dashboard": "Dashboard",
+    "agenda": "Schedule",
+    "commands": "Tickets",
+    "services": "Services",
+    "professionals": "Team",
+    "clients": "Clients",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "logout": "Sign out",
+    "collapse": "Collapse menu",
+    "proTitle": "Front desk",
+    "proDesc": "Open today's schedule",
+    "openAgenda": "Open schedule"
+  },
+  "notifications": {
+    "newBooking": "New booking from {{name}}",
+    "commandClosed": "Ticket {{name}} closed",
+    "lowStock": "Low stock: {{name}}"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Studio Bella",
+    "loginSubtitle": "Access your salon's schedule and tickets.",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Start managing your salon in minutes.",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full name",
+    "salon": "Salon name",
+    "remember": "Stay signed in",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "loggingIn": "Signing in...",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "loginError": "Could not sign in. Please try again.",
+    "loginSuccess": "Welcome back!",
+    "registerSuccess": "Account created successfully!",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password work in this demo.",
+    "terms": "I agree to the terms of use"
+  },
+  "validation": {
+    "required": "Required field",
+    "email": "Invalid email",
+    "min": "Too short"
+  },
+  "categories": {
+    "corte": "Haircut",
+    "barba": "Beard",
+    "coloracao": "Coloring",
+    "manicure": "Manicure",
+    "escova": "Blow-dry"
+  },
+  "specialties": {
+    "hairstylist": "Hairstylist",
+    "barber": "Barber",
+    "colorist": "Colorist",
+    "manicurist": "Manicurist",
+    "esthetician": "Esthetician",
+    "therapist": "Therapist"
+  },
+  "appointmentStatuses": {
+    "agendado": "Scheduled",
+    "confirmado": "Confirmed",
+    "em_atendimento": "In service",
+    "concluido": "Completed",
+    "cancelado": "Cancelled"
+  },
+  "commandStatuses": {
+    "aberta": "Open",
+    "fechada": "Closed"
+  },
+  "payment": {
+    "dinheiro": "Cash",
+    "cartao": "Card",
+    "pix": "Pix"
+  },
+  "loyalty": {
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "points": "pts"
+  },
+  "calendar": {
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Scheduling + Tickets for salons and barbershops",
+      "title": "Your salon's schedule, made simple",
+      "subtitle": "Book online, organize your team, manage tickets and reward loyal clients — all in one place.",
+      "ctaPrimary": "Book your appointment",
+      "ctaSecondary": "See services",
+      "note": "Open Monday to Saturday."
+    },
+    "stats": {
+      "clients": "Clients served",
+      "professionals": "Professionals",
+      "rating": "Average rating",
+      "years": "Years in business"
+    },
+    "servicesTitle": "Our services",
+    "servicesSubtitle": "Complete care for hair, beard, nails and more.",
+    "viewAll": "View all services",
+    "teamTitle": "Meet the team",
+    "teamSubtitle": "Experienced professionals ready to take care of you.",
+    "galleryTitle": "Gallery",
+    "gallerySubtitle": "A glimpse of our work and our space.",
+    "how": {
+      "title": "How it works",
+      "step1": { "title": "Choose a service", "desc": "Browse our services and pick what you need." },
+      "step2": { "title": "Pick a pro and time", "desc": "Check availability and book in seconds." },
+      "step3": { "title": "Just show up", "desc": "Get your confirmation and come on in." }
+    },
+    "testimonials": {
+      "title": "What clients say",
+      "t1": "Flawless service and professionals who truly get what you want.",
+      "t2": "Booking on the site is super fast. No more waiting in line.",
+      "t3": "Welcoming space and results always above expectations."
+    },
+    "hours": {
+      "title": "Hours & address",
+      "weekdays": "Monday to Friday",
+      "weekdaysTime": "09:00 — 20:00",
+      "saturday": "Saturday",
+      "saturdayTime": "09:00 — 16:00",
+      "sunday": "Sunday",
+      "sundayTime": "Closed",
+      "address": "123 Flores St — Downtown, São Paulo"
+    },
+    "cta": {
+      "title": "Ready for your next appointment?",
+      "subtitle": "Book in a few clicks and grab the best time.",
+      "button": "Book now"
+    },
+    "footer": {
+      "tagline": "Salon and barbershop with online scheduling, a specialized team and the care you deserve.",
+      "rights": "All rights reserved.",
+      "docs": "Services",
+      "help": "Help",
+      "privacy": "Privacy"
+    }
+  },
+  "services": {
+    "title": "Services",
+    "subtitle": "Choose a service and book your appointment.",
+    "book": "Book",
+    "allCategories": "All categories",
+    "empty": "No services found."
+  },
+  "professionals": {
+    "title": "Team",
+    "subtitle": "Meet the people who'll take care of you.",
+    "empty": "No professionals found."
+  },
+  "booking": {
+    "title": "Book an appointment",
+    "subtitle": "Reserve your slot in just a few steps.",
+    "steps": {
+      "service": "Service",
+      "professional": "Professional",
+      "datetime": "Date & time",
+      "details": "Your details",
+      "confirm": "Confirmation"
+    },
+    "pickTime": "Pick a time",
+    "pickDateFirst": "Select a date on the left",
+    "noProfessionals": "No professional available for this service.",
+    "noSlots": "No times this day",
+    "noSlotsDesc": "The professional doesn't work on the selected date.",
+    "fullDay": "Fully booked",
+    "fullDayDesc": "No free slots. Try another date.",
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Your full name",
+      "email": "Email",
+      "phone": "Phone",
+      "notes": "Notes",
+      "notesPlaceholder": "Any preference or note?"
+    },
+    "confirm": "Confirm booking",
+    "success": "Booking confirmed!",
+    "confirmedTitle": "All set!",
+    "confirmedDesc": "Your slot is reserved. We've sent the confirmation by email.",
+    "newBooking": "Make another booking"
+  },
+  "about": {
+    "title": "About Studio Bella",
+    "subtitle": "Beauty, care and well-being since 2014.",
+    "body1": "We were born to combine technique and warmth in every appointment. Our team is made of professionals passionate about what they do.",
+    "body2": "We invest in quality products and ongoing training to always deliver the best result — from a classic cut to the boldest coloring.",
+    "values": {
+      "title": "Our values",
+      "care": { "title": "Care", "desc": "Every client is unique and deserves dedicated attention." },
+      "quality": { "title": "Quality", "desc": "Premium products and up-to-date techniques." },
+      "trust": { "title": "Trust", "desc": "Transparency and respect on every visit." }
+    }
+  },
+  "contact": {
+    "title": "Get in touch",
+    "subtitle": "Questions, partnerships or bookings? We're here.",
+    "form": { "name": "Name", "email": "Email", "message": "Message", "send": "Send message", "sent": "Message sent! We'll be in touch soon." },
+    "info": { "title": "Information", "phone": "Phone", "email": "Email", "address": "Address" }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "An overview of the day at the salon.",
+    "kpis": {
+      "appointments": "Appointments today",
+      "revenue": "Revenue (today)",
+      "avgTicket": "Average ticket",
+      "occupancy": "Occupancy"
+    },
+    "revenueChart": "Revenue over period",
+    "topServices": "Top services",
+    "todayAgenda": "Today's schedule",
+    "openCommands": "Open tickets",
+    "occupancyByPro": "Occupancy by professional",
+    "commissions": "Commissions",
+    "noOpenCommands": "No open tickets.",
+    "noAppointmentsToday": "No appointments for today.",
+    "viewAgenda": "View schedule",
+    "viewCommands": "View tickets"
+  },
+  "agenda": {
+    "title": "Schedule",
+    "subtitle": "Today's appointments by professional.",
+    "newAppointment": "New appointment",
+    "today": "Today",
+    "nowLine": "The grid shows the day's schedule from 08:00 to 21:00.",
+    "modal": {
+      "createTitle": "New appointment",
+      "editTitle": "Edit appointment",
+      "client": "Client",
+      "service": "Service",
+      "professional": "Professional",
+      "date": "Date",
+      "time": "Time",
+      "notes": "Notes",
+      "created": "Appointment created",
+      "updated": "Appointment updated"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "start": "Start service",
+      "openCommand": "Open ticket",
+      "viewCommand": "View ticket",
+      "cancel": "Cancel",
+      "complete": "Complete"
+    },
+    "startedCommand": "Service started — ticket {{code}} opened."
+  },
+  "commands": {
+    "title": "Tickets",
+    "subtitle": "Open and closed services.",
+    "tabs": { "open": "Open", "closed": "Closed" },
+    "open": "Open",
+    "closed": "Closed",
+    "empty": "No items on the ticket.",
+    "emptyOpen": "No open tickets.",
+    "emptyClosed": "No tickets closed today.",
+    "select": "Select a ticket",
+    "selectDesc": "Choose a ticket on the left to see the details.",
+    "professional": "Professional",
+    "openedAt": "opened",
+    "addItem": "Add item",
+    "addService": "Add service",
+    "addProduct": "Add product",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "close": "Close ticket (payment)",
+    "closed": "Ticket {{code}} closed successfully!",
+    "paidWith": "Paid with",
+    "kind": { "servico": "Service", "produto": "Product" },
+    "newCommand": "New ticket",
+    "pickClient": "Client",
+    "pickProfessional": "Professional",
+    "created": "Ticket opened"
+  },
+  "products": {
+    "stock": "Stock",
+    "title": "Products"
+  },
+  "servicesAdmin": {
+    "title": "Services",
+    "subtitle": "Manage the service catalog.",
+    "new": "New service",
+    "edit": "Edit service",
+    "create": "Create service",
+    "fields": { "name": "Name", "category": "Category", "duration": "Duration (min)", "price": "Price", "description": "Description" },
+    "saved": "Service saved",
+    "cols": { "service": "Service", "category": "Category", "duration": "Duration", "price": "Price", "status": "Status" }
+  },
+  "professionalsAdmin": {
+    "title": "Team",
+    "subtitle": "Staff, schedules and commissions.",
+    "new": "New professional",
+    "edit": "Edit professional",
+    "fields": { "name": "Name", "specialty": "Specialty", "commission": "Commission (%)", "bio": "Bio" },
+    "saved": "Professional saved",
+    "cols": { "professional": "Professional", "specialty": "Specialty", "rating": "Rating", "commission": "Commission", "status": "Status" },
+    "schedule": "Work schedule"
+  },
+  "clients": {
+    "title": "Clients",
+    "subtitle": "Client base, history and loyalty.",
+    "new": "New client",
+    "fields": { "name": "Name", "email": "Email", "phone": "Phone", "notes": "Notes" },
+    "saved": "Client saved",
+    "cols": { "client": "Client", "contact": "Contact", "loyalty": "Loyalty", "since": "Client since" },
+    "ficha": {
+      "title": "Client profile",
+      "history": "Service history",
+      "noHistory": "No services recorded.",
+      "loyalty": "Loyalty points",
+      "since": "Client since"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Adjust your profile, the salon and preferences.",
+    "tabs": { "profile": "Profile", "salon": "Salon", "notifications": "Notifications" },
+    "profile": { "title": "Profile details", "name": "Name", "email": "Email", "role": "Role", "saved": "Profile updated" },
+    "salon": { "title": "Salon details", "name": "Salon name", "cnpj": "Tax ID", "phone": "Phone", "address": "Address", "currency": "Currency", "saved": "Salon updated" },
+    "notifications": {
+      "title": "Notifications",
+      "newBooking": "Notify about new bookings",
+      "newBookingDesc": "Get notified when a client books online.",
+      "reminders": "Appointment reminders",
+      "remindersDesc": "Send the client a reminder before the appointment.",
+      "dailySummary": "Daily summary",
+      "dailySummaryDesc": "Receive a summary of the day at closing."
+    },
+    "saved": "Changes saved"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "We use cookies to improve your experience.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or has moved.",
+    "back": "Back to dashboard",
+    "home": "Go home"
+  }
+}

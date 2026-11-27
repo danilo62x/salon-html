@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Serviços — Gestão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const TABLE_ID = 'tbl-services';
+    let delegated = false;
+
+    function rebuildRows() {
+      UI.setTableRows(TABLE_ID, Salon.get().services.slice());
+    }
+
+    // Delegated handlers survive DataTable re-renders (search/sort/paginate).
+    function delegate() {
+      if (delegated) return;
+      delegated = true;
+      document.addEventListener('click', (e) => {
+        const edit = e.target.closest('[data-edit-svc]');
+        if (edit) {
+          const s = Salon.get().services.find((x) => x.id === Number(edit.getAttribute('data-edit-svc')));
+          if (s) openModal(s);
+          return;
+        }
+        const tog = e.target.closest('[data-toggle-svc]');
+        if (tog) {
+          Salon.toggleServiceActive(Number(tog.getAttribute('data-toggle-svc')));
+          rebuildRows();
+        }
+      });
+    }
+
+    function openModal(editing) {
+      const t = UI.t;
+      const e = editing || { name: '', category: 'corte', duration: 30, price: 0, description: '' };
+      const fld = (label, name, type, val, step) => '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><input name="' + name + '" type="' + type + '"' + (step ? ' step="' + step + '"' : '') + ' value="' + String(val).replace(/"/g, '&quot;') + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring"/></div>';
+      const catSel = '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('servicesAdmin.fields.category') + '</label><select name="category" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring">' +
+        Query.CATEGORIES.map((c) => '<option value="' + c + '"' + (c === e.category ? ' selected' : '') + '>' + t('categories.' + c) + '</option>').join('') + '</select></div>';
+      const body = '<form data-svc class="space-y-4">' +
+        fld(t('servicesAdmin.fields.name'), 'name', 'text', e.name) + catSel +
+        '<div class="grid grid-cols-2 gap-4">' + fld(t('servicesAdmin.fields.duration'), 'duration', 'number', e.duration) + fld(t('servicesAdmin.fields.price'), 'price', 'number', e.price, '0.01') + '</div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('servicesAdmin.fields.description') + '</label><textarea name="description" rows="3" class="w-full rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body focus-ring">' + e.description + '</textarea></div></form>';
+      const footer = '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-save class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>';
+
+      let el = document.getElementById('svc-modal');
+      if (el) el.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.modal('svc-modal', { title: editing ? t('servicesAdmin.edit') : t('servicesAdmin.create'), body: body, footer: footer, size: 'md' }));
+      UI.openModal('svc-modal');
+      document.querySelector('#svc-modal [data-save]').addEventListener('click', () => {
+        const f = document.querySelector('#svc-modal [data-svc]');
+        const payload = {
+          name: f.name.value, category: f.category.value, duration: Number(f.duration.value), price: Number(f.price.value), description: f.description.value,
+          active: editing ? editing.active : true, professionalIds: editing ? editing.professionalIds : [],
+        };
+        if (editing) Salon.updateService(editing.id, payload);
+        else Salon.addService(payload);
+        UI.notify(t('servicesAdmin.saved'), 'success');
+        UI.closeModal('svc-modal');
+        rebuildRows();
+      });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const cols = [
+        { key: 'name', header: t('servicesAdmin.cols.service'), render: (r) => '<div class="flex items-center gap-3"><img src="' + r.photo + '" alt="" class="h-9 w-9 rounded-lg object-cover"/><span class="font-medium text-heading">' + r.name + '</span></div>' },
+        { key: 'category', header: t('servicesAdmin.cols.category'), render: (r) => UI.badge(t('categories.' + r.category), 'brand') },
+        { key: 'duration', header: t('servicesAdmin.cols.duration'), render: (r) => UI.fmtDuration(r.duration) },
+        { key: 'price', header: t('servicesAdmin.cols.price'), render: (r) => '<span class="font-medium text-heading">' + UI.fmt(r.price) + '</span>' },
+        { key: 'active', header: t('servicesAdmin.cols.status'), render: (r) => UI.switchToggle(r.active, 'data-toggle-svc="' + r.id + '"') },
+        { header: t('common.actions'), sortable: false, render: (r) => '<button type="button" data-edit-svc="' + r.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:text-brand-600">' + icon('edit', { size: 16 }) + '</button>' },
+      ];
+      const action = '<button type="button" data-new class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 18 }) + ' ' + t('servicesAdmin.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('servicesAdmin.title'), subtitle: t('servicesAdmin.subtitle'), action: action }) +
+        UI.dataTable({ id: TABLE_ID, columns: cols, rows: Salon.get().services.slice(), pageSize: 8, searchKeys: ['name'] });
+      UI.renderTable(TABLE_ID);
+      document.querySelector('[data-new]').addEventListener('click', () => openModal(null));
+      delegate();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

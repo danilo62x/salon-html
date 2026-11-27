@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Profissionais — Gestão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const TABLE_ID = 'tbl-pros';
+    const SPECIALTIES = ['hairstylist', 'barber', 'colorist', 'manicurist', 'esthetician', 'therapist'];
+    const DEFAULT_SCHEDULE = { 0: null, 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18], 6: [9, 14] };
+    let delegated = false;
+
+    function scheduleLabel(schedule) {
+      const wk = UI.tArr('calendar.weekdays');
+      const days = [1, 2, 3, 4, 5, 6, 0].filter((d) => schedule[d]);
+      if (!days.length) return '—';
+      return days.map((d) => wk[d]).join(', ');
+    }
+
+    function rebuildRows() {
+      UI.setTableRows(TABLE_ID, Salon.get().professionals.slice());
+    }
+
+    function delegate() {
+      if (delegated) return;
+      delegated = true;
+      document.addEventListener('click', (e) => {
+        const edit = e.target.closest('[data-edit-pro]');
+        if (edit) {
+          const p = Salon.get().professionals.find((x) => x.id === Number(edit.getAttribute('data-edit-pro')));
+          if (p) openModal(p);
+        }
+      });
+    }
+
+    function openModal(editing) {
+      const t = UI.t;
+      const e = editing || { name: '', specialty: 'hairstylist', commission: 40, bio: '' };
+      const fld = (label, name, type, val) => '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><input name="' + name + '" type="' + type + '" value="' + String(val).replace(/"/g, '&quot;') + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring"/></div>';
+      const specSel = '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('professionalsAdmin.fields.specialty') + '</label><select name="specialty" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring">' +
+        SPECIALTIES.map((s) => '<option value="' + s + '"' + (s === e.specialty ? ' selected' : '') + '>' + t('specialties.' + s) + '</option>').join('') + '</select></div>';
+      const body = '<form data-pro class="space-y-4">' +
+        fld(t('professionalsAdmin.fields.name'), 'name', 'text', e.name) + specSel +
+        fld(t('professionalsAdmin.fields.commission'), 'commission', 'number', e.commission) +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('professionalsAdmin.fields.bio') + '</label><textarea name="bio" rows="3" class="w-full rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body focus-ring">' + e.bio + '</textarea></div></form>';
+      const footer = '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-save class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>';
+
+      let el = document.getElementById('pro-modal');
+      if (el) el.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.modal('pro-modal', { title: editing ? t('professionalsAdmin.edit') : t('professionalsAdmin.new'), body: body, footer: footer, size: 'md' }));
+      UI.openModal('pro-modal');
+      document.querySelector('#pro-modal [data-save]').addEventListener('click', () => {
+        const f = document.querySelector('#pro-modal [data-pro]');
+        if (editing) {
+          Salon.updateProfessional(editing.id, { name: f.name.value, specialty: f.specialty.value, commission: Number(f.commission.value), bio: f.bio.value });
+        } else {
+          Salon.addProfessional({ name: f.name.value, specialty: f.specialty.value, commission: Number(f.commission.value), bio: f.bio.value, avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&q=70&auto=format', rating: 5, serviceIds: [], schedule: DEFAULT_SCHEDULE, active: true });
+        }
+        UI.notify(t('professionalsAdmin.saved'), 'success');
+        UI.closeModal('pro-modal');
+        rebuildRows();
+      });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const cols = [
+        { key: 'name', header: t('professionalsAdmin.cols.professional'), render: (r) => '<div class="flex items-center gap-3">' + UI.avatar({ src: r.avatar, name: r.name, size: 'sm' }) + '<span class="font-medium text-heading">' + r.name + '</span></div>' },
+        { key: 'specialty', header: t('professionalsAdmin.cols.specialty'), render: (r) => UI.badge(t('specialties.' + r.specialty), 'brand') },
+        { header: t('professionalsAdmin.schedule'), sortable: false, render: (r) => '<span class="text-xs text-muted">' + scheduleLabel(r.schedule) + '</span>' },
+        { key: 'rating', header: t('professionalsAdmin.cols.rating'), render: (r) => '<span class="inline-flex items-center gap-1 text-warning-500">' + icon('star', { size: 14 }) + ' <span class="font-medium text-heading">' + r.rating.toFixed(1) + '</span></span>' },
+        { key: 'commission', header: t('professionalsAdmin.cols.commission'), render: (r) => '<span class="font-medium text-heading">' + r.commission + '%</span>' },
+        { key: 'active', header: t('professionalsAdmin.cols.status'), render: (r) => UI.badge(r.active ? t('common.active') : t('common.inactive'), r.active ? 'success' : 'gray', { dot: true }) },
+        { header: t('common.actions'), sortable: false, render: (r) => '<button type="button" data-edit-pro="' + r.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:text-brand-600">' + icon('edit', { size: 16 }) + '</button>' },
+      ];
+      const action = '<button type="button" data-new class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 18 }) + ' ' + t('professionalsAdmin.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('professionalsAdmin.title'), subtitle: t('professionalsAdmin.subtitle'), action: action }) +
+        UI.dataTable({ id: TABLE_ID, columns: cols, rows: Salon.get().professionals.slice(), pageSize: 8, searchKeys: ['name'] });
+      UI.renderTable(TABLE_ID);
+      document.querySelector('[data-new]').addEventListener('click', () => openModal(null));
+      delegate();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Serviços — Salão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeCategory = 'all';
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const services = Salon.get().services.filter((x) => x.active);
+      const grouped = Query.servicesByCategory(services);
+      const visible = activeCategory === 'all' ? Query.CATEGORIES : [activeCategory];
+      const hasAny = visible.some((c) => (grouped[c] || []).length > 0);
+
+      const chip = (key, label, active) =>
+        '<button type="button" data-cat="' + key + '" class="rounded-full px-4 py-2 text-sm font-medium transition ' +
+        (active ? 'bg-brand-500 text-white' : 'border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' + label + '</button>';
+
+      const filters =
+        chip('all', t('services.allCategories'), activeCategory === 'all') +
+        Query.CATEGORIES.map((c) => chip(c, t('categories.' + c), activeCategory === c)).join('');
+
+      const sections = visible.map((cat) => {
+        const list = grouped[cat] || [];
+        if (!list.length) return '';
+        return '<section><h2 class="mb-6 text-xl font-bold text-heading">' + t('categories.' + cat) + '</h2>' +
+          '<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">' + list.map((s) => UI.serviceCard(s)).join('') + '</div></section>';
+      }).join('');
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">' +
+        '<div class="text-center"><h1 class="text-title-sm font-bold text-heading">' + t('services.title') + '</h1><p class="mt-3 text-muted">' + t('services.subtitle') + '</p></div>' +
+        '<div class="mt-8 flex flex-wrap justify-center gap-2">' + filters + '</div>' +
+        (hasAny ? '<div class="mt-12 space-y-14">' + sections + '</div>' : UI.emptyState({ icon: 'scissors', title: t('services.empty') })) +
+        '</div>';
+
+      document.querySelectorAll('[data-cat]').forEach((el) => el.addEventListener('click', () => {
+        activeCategory = el.getAttribute('data-cat');
+        window.renderPage();
+      }));
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

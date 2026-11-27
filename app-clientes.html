@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Clientes — Gestão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const TABLE_ID = 'tbl-clients';
+    let delegated = false;
+
+    function rebuildRows() {
+      UI.setTableRows(TABLE_ID, Salon.get().clients.slice());
+    }
+
+    function delegate() {
+      if (delegated) return;
+      delegated = true;
+      document.addEventListener('click', (e) => {
+        const view = e.target.closest('[data-view-client]');
+        if (view) {
+          const c = Salon.get().clients.find((x) => x.id === Number(view.getAttribute('data-view-client')));
+          if (c) openFicha(c);
+        }
+      });
+    }
+
+    function openNew() {
+      const t = UI.t;
+      const fld = (label, name, type) => '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><input name="' + name + '" type="' + type + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring"/></div>';
+      const body = '<form data-cli class="space-y-4">' +
+        fld(t('clients.fields.name'), 'name', 'text') + fld(t('clients.fields.email'), 'email', 'email') + fld(t('clients.fields.phone'), 'phone', 'text') +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('clients.fields.notes') + '</label><textarea name="notes" rows="2" class="w-full rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body focus-ring"></textarea></div></form>';
+      const footer = '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-save class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.save') + '</button>';
+
+      let el = document.getElementById('cli-modal');
+      if (el) el.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.modal('cli-modal', { title: t('clients.new'), body: body, footer: footer, size: 'md' }));
+      UI.openModal('cli-modal');
+      document.querySelector('#cli-modal [data-save]').addEventListener('click', () => {
+        const f = document.querySelector('#cli-modal [data-cli]');
+        Salon.addClient({ name: f.name.value, email: f.email.value, phone: f.phone.value, notes: f.notes.value });
+        UI.notify(t('clients.saved'), 'success');
+        UI.closeModal('cli-modal');
+        rebuildRows();
+      });
+    }
+
+    function openFicha(c) {
+      const t = UI.t, st = Salon.get();
+      const history = Query.appointmentsForClient(st.appointments, c.id);
+      const historyHtml = history.length === 0
+        ? '<p class="text-sm text-muted">' + t('clients.ficha.noHistory') + '</p>'
+        : '<ul class="space-y-2">' + history.map((a) => {
+            const svc = Query.serviceById(st.services, a.serviceId);
+            const pro = Query.professionalById(st.professionals, a.professionalId);
+            return '<li class="flex items-center justify-between gap-3 rounded-xl border border-themed p-3"><div class="min-w-0"><p class="truncate text-sm font-medium text-heading">' + (svc ? svc.name : '') + '</p><p class="text-xs text-muted">' + UI.fmtDate(a.datetime) + ' · ' + (pro ? pro.name : '') + '</p></div>' + UI.statusPill(a.status) + '</li>';
+          }).join('') + '</ul>';
+
+      const body = '<div class="space-y-6">' +
+        '<div class="flex items-center gap-4">' + UI.avatar({ src: c.avatar, name: c.name, size: 'xl' }) + '<div><p class="text-lg font-semibold text-heading">' + c.name + '</p><p class="text-sm text-muted">' + c.email + '</p><p class="text-sm text-muted">' + c.phone + '</p></div></div>' +
+        '<div class="grid grid-cols-2 gap-3">' +
+        '<div class="rounded-xl border border-themed p-4"><p class="text-xs text-muted">' + t('clients.ficha.loyalty') + '</p><div class="mt-2">' + UI.loyaltyBadge(c.points) + '</div></div>' +
+        '<div class="rounded-xl border border-themed p-4"><p class="text-xs text-muted">' + t('clients.ficha.since') + '</p><p class="mt-2 text-sm font-medium text-heading">' + UI.fmtDate(c.since) + '</p></div></div>' +
+        (c.notes ? '<div class="rounded-xl bg-warning-50 p-4 text-sm text-warning-700 dark:bg-warning-500/10 dark:text-warning-400">' + c.notes + '</div>' : '') +
+        '<div><h4 class="mb-3 text-sm font-semibold text-heading">' + t('clients.ficha.history') + '</h4>' + historyHtml + '</div></div>';
+
+      let el = document.getElementById('ficha-drawer');
+      if (el) el.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.drawer('ficha-drawer', { title: t('clients.ficha.title'), body: body }));
+      UI.openDrawer('ficha-drawer');
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const cols = [
+        { key: 'name', header: t('clients.cols.client'), render: (r) => '<div class="flex items-center gap-3">' + UI.avatar({ src: r.avatar, name: r.name, size: 'sm' }) + '<span class="font-medium text-heading">' + r.name + '</span></div>' },
+        { key: 'email', header: t('clients.cols.contact'), render: (r) => '<div class="text-sm"><p class="text-body">' + r.email + '</p><p class="text-xs text-muted">' + r.phone + '</p></div>' },
+        { key: 'points', header: t('clients.cols.loyalty'), render: (r) => UI.loyaltyBadge(r.points, 'sm') },
+        { key: 'since', header: t('clients.cols.since'), render: (r) => '<span class="text-sm text-muted">' + UI.fmtDate(r.since) + '</span>' },
+        { header: t('common.actions'), sortable: false, render: (r) => '<button type="button" data-view-client="' + r.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:text-brand-600">' + icon('eye', { size: 16 }) + '</button>' },
+      ];
+      const action = '<button type="button" data-new class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 18 }) + ' ' + t('clients.new') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('clients.title'), subtitle: t('clients.subtitle'), action: action }) +
+        UI.dataTable({ id: TABLE_ID, columns: cols, rows: Salon.get().clients.slice(), pageSize: 10, searchKeys: ['name', 'email', 'phone'] });
+      UI.renderTable(TABLE_ID);
+      document.querySelector('[data-new]').addEventListener('click', openNew);
+      delegate();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

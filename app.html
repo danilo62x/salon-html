@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Painel — Salão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const st = Salon.get();
+      const m = Query.computeMetrics(st.appointments, st.commands, st.professionals);
+      const top = Query.topServices(st.appointments, st.services, 5);
+      const occ = Query.occupancy(st.appointments, st.professionals);
+      const comm = Query.commissions(st.commands, st.professionals);
+      const todayKey = Query.ymd(new Date());
+      const todayAppts = Query.appointmentsForDay(st.appointments, todayKey).filter((a) => a.status !== 'cancelado').slice(0, 5);
+      const openCommands = st.commands.filter((c) => c.status === 'aberta');
+
+      const kpis =
+        UI.kpiCard({ title: t('dashboard.kpis.appointments'), value: m.todayAppointments, icon: 'calendar', accent: 'brand' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.revenue'), value: UI.fmt(m.revenue), icon: 'dollar', accent: 'success' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.avgTicket'), value: UI.fmt(m.avgTicket), icon: 'receipt', accent: 'info' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.occupancy'), value: m.occupancy + '%', icon: 'activity', accent: 'warning' });
+
+      const agendaList = todayAppts.length === 0
+        ? '<p class="py-8 text-center text-sm text-muted">' + t('dashboard.noAppointmentsToday') + '</p>'
+        : '<div class="space-y-3">' + todayAppts.map((a) => UI.appointmentCard({ appointment: a })).join('') + '</div>';
+
+      const openList = openCommands.length === 0
+        ? '<p class="py-6 text-center text-sm text-muted">' + t('dashboard.noOpenCommands') + '</p>'
+        : '<ul class="space-y-2">' + openCommands.map((c) =>
+            '<li class="flex items-center justify-between gap-3 rounded-xl border border-themed p-3 text-sm"><span class="font-medium text-heading">' + c.code + '</span><span class="text-muted">' + c.items.length + ' ' + t('common.total').toLowerCase() + '</span><span class="font-semibold text-heading">' + UI.fmt(c.total) + '</span></li>'
+          ).join('') + '</ul>';
+
+      const occList = '<ul class="space-y-3">' + occ.map((o) =>
+        '<li><div class="mb-1 flex items-center justify-between text-sm"><span class="text-body">' + o.name + '</span><span class="font-medium text-heading">' + o.rate + '%</span></div>' +
+        '<div class="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"><div class="h-full rounded-full bg-brand-500" style="width:' + Math.min(100, o.rate) + '%"></div></div></li>'
+      ).join('') + '</ul>';
+
+      const commTable = comm.length === 0
+        ? '<p class="py-6 text-center text-sm text-muted">' + t('common.noResults') + '</p>'
+        : '<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed text-muted">' +
+          '<th class="py-2 pr-4 font-medium">' + t('professionalsAdmin.cols.professional') + '</th><th class="py-2 pr-4 font-medium">' + t('dashboard.kpis.revenue') + '</th><th class="py-2 pr-4 font-medium">' + t('professionalsAdmin.cols.commission') + '</th><th class="py-2 text-right font-medium">' + t('common.total') + '</th></tr></thead><tbody>' +
+          comm.map((r) => '<tr class="border-b border-themed last:border-0"><td class="py-2.5 pr-4 text-body">' + r.name + '</td><td class="py-2.5 pr-4 text-muted">' + UI.fmt(r.revenue) + '</td><td class="py-2.5 pr-4 text-muted">' + r.percent + '%</td><td class="py-2.5 text-right font-semibold text-heading">' + UI.fmt(r.amount) + '</td></tr>').join('') +
+          '</tbody></table></div>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.subtitle') }) +
+        '<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">' + kpis + '</div>' +
+        '<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5 lg:col-span-2"><h3 class="mb-4 font-semibold text-heading">' + t('dashboard.revenueChart') + '</h3><div id="chart-revenue"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="mb-4 font-semibold text-heading">' + t('dashboard.topServices') + '</h3>' + (top.length ? '<div id="chart-top"></div>' : UI.emptyState({ icon: 'scissors', title: t('common.noResults') })) + '</div>' +
+        '</div>' +
+        '<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">' +
+        '<div class="surface-card rounded-2xl border p-5"><div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-heading">' + t('dashboard.todayAgenda') + '</h3><a href="app-agenda.html" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('dashboard.viewAgenda') + ' ' + icon('arrow-right', { size: 14 }) + '</a></div>' + agendaList + '</div>' +
+        '<div class="space-y-6">' +
+        '<div class="surface-card rounded-2xl border p-5"><div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-heading">' + t('dashboard.openCommands') + '</h3><a href="app-comandas.html" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('dashboard.viewCommands') + ' ' + icon('arrow-right', { size: 14 }) + '</a></div>' + openList + '</div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="mb-4 font-semibold text-heading">' + t('dashboard.occupancyByPro') + '</h3>' + occList + '</div>' +
+        '</div></div>' +
+        '<div class="surface-card mt-6 rounded-2xl border p-5"><h3 class="mb-4 font-semibold text-heading">' + t('dashboard.commissions') + '</h3>' + commTable + '</div>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach((c) => c.destroy());
+      charts = [];
+      const t = UI.t;
+      const st = Salon.get();
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const grid = dark ? '#1f2937' : '#e4e7ec';
+      const common = {
+        chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText },
+        grid: { borderColor: grid, strokeDashArray: 3 },
+        tooltip: { theme: dark ? 'dark' : 'light' },
+      };
+      const series = Query.revenueSeries(st.commands, 14);
+      const top = Query.topServices(st.appointments, st.services, 5);
+
+      const revEl = document.getElementById('chart-revenue');
+      if (revEl) {
+        const c = new ApexCharts(revEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'area', height: 300 }),
+          series: [{ name: t('dashboard.revenueChart'), data: series.map((p) => p.total) }],
+          xaxis: { categories: series.map((p) => p.date.slice(5)), labels: { rotate: 0 }, axisBorder: { show: false }, axisTicks: { show: false }, tooltip: { enabled: false } },
+          yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } },
+          dataLabels: { enabled: false },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05 } },
+          tooltip: Object.assign({}, common.tooltip, { y: { formatter: (v) => UI.fmt(v) } }),
+          colors: ['#465fff'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const topEl = document.getElementById('chart-top');
+      if (topEl) {
+        const c = new ApexCharts(topEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'donut', height: 300 }),
+          series: top.map((s) => s.count),
+          labels: top.map((s) => s.name),
+          legend: { position: 'bottom' },
+          dataLabels: { enabled: true, formatter: (v) => Math.round(v) + '%' },
+          plotOptions: { pie: { donut: { size: '62%' } } },
+        }));
+        c.render();
+        charts.push(c);
+      }
+    }
+
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

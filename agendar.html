@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Agendar — Salão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STEP_KEYS = ['booking.steps.service', 'booking.steps.professional', 'booking.steps.datetime', 'booking.steps.details', 'booking.steps.confirm'];
+    let calCursor = null;
+    let deepLinkApplied = false;
+
+    function activeServices() {
+      return Salon.get().services.filter((s) => s.active);
+    }
+    function currentService() {
+      return Query.serviceById(Salon.get().services, Salon.Booking.get().serviceId) || null;
+    }
+    function currentPro() {
+      const b = Salon.Booking.get();
+      return b.professionalId != null ? Query.professionalById(Salon.get().professionals, b.professionalId) : null;
+    }
+    function eligiblePros() {
+      const svc = currentService();
+      return svc ? Query.professionalsForService(Salon.get().professionals, svc.id) : [];
+    }
+    function currentSlots() {
+      const b = Salon.Booking.get();
+      const svc = currentService();
+      const pro = currentPro();
+      if (!svc || !pro || !b.date) return [];
+      return Query.generateSlots(pro, svc, b.date, Salon.get().appointments);
+    }
+    function canNext() {
+      const b = Salon.Booking.get();
+      if (b.step === 0) return b.serviceId != null;
+      if (b.step === 1) return b.professionalId != null;
+      if (b.step === 2) return b.date != null && b.time != null;
+      if (b.step === 3) return b.contact.name && /.+@.+\..+/.test(b.contact.email) && b.contact.phone;
+      return true;
+    }
+
+    function handleConfirm() {
+      const t = UI.t;
+      const b = Salon.Booking.get();
+      const svc = currentService();
+      const pro = currentPro();
+      if (!svc || !pro || !b.date || !b.time) return;
+      const clients = Salon.get().clients;
+      const existing = clients.find((c) => c.email.toLowerCase() === b.contact.email.toLowerCase());
+      const client = existing || Salon.addClient({ name: b.contact.name, email: b.contact.email, phone: b.contact.phone, notes: b.contact.notes });
+      const parts = b.time.split(':').map(Number);
+      const dt = Query.dateFromYmd(b.date);
+      dt.setHours(parts[0], parts[1], 0, 0);
+      Salon.bookAppointment({
+        serviceId: svc.id, professionalId: pro.id, clientId: client.id,
+        datetime: dt.toISOString(), duration: svc.duration, price: svc.price, status: 'agendado', notes: b.contact.notes,
+      });
+      UI.notify(t('booking.success'), 'success');
+      Salon.Booking.next();
+    }
+
+    function summaryRow(label, value) {
+      return '<div class="flex justify-between gap-3 py-1"><span class="text-muted">' + label + '</span><span class="text-right font-medium ' + (value ? 'text-heading' : 'text-muted') + '">' + (value || '—') + '</span></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const b = Salon.Booking.get();
+
+      if (!deepLinkApplied) {
+        deepLinkApplied = true;
+        const slug = new URLSearchParams(window.location.search).get('servico');
+        if (slug) {
+          const svc = Query.serviceBySlug(Salon.get().services, slug);
+          if (svc && svc.id !== b.serviceId) { Salon.Booking.setService(svc.id); Salon.Booking.setStep(1); return; }
+        }
+      }
+
+      const svc = currentService();
+      const pro = currentPro();
+      const inputCls = 'h-11 w-full rounded-lg border border-themed bg-card-bg px-3.5 text-sm text-body focus-ring surface-card placeholder:text-muted';
+      let main = '';
+
+      // Step 0 — service
+      if (b.step === 0) {
+        main = '<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">' +
+          activeServices().map((s) =>
+            '<button type="button" data-pick-service="' + s.id + '" class="surface-card group flex flex-col overflow-hidden rounded-2xl border text-left transition hover:shadow-theme-md ' + (b.serviceId === s.id ? 'border-brand-500 ring-1 ring-brand-500' : '') + '">' +
+            '<div class="relative h-36 overflow-hidden"><img src="' + s.photo + '" alt="" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"/><div class="absolute left-3 top-3">' + UI.badge(t('categories.' + s.category), 'brand', { variant: 'solid' }) + '</div></div>' +
+            '<div class="flex flex-1 flex-col p-4"><p class="font-semibold text-heading">' + s.name + '</p>' +
+            '<div class="mt-2 flex items-center gap-3 text-sm text-muted"><span class="inline-flex items-center gap-1.5">' + icon('clock', { size: 14 }) + ' ' + UI.fmtDuration(s.duration) + '</span><span class="font-semibold text-brand-600 dark:text-brand-400">' + UI.fmt(s.price) + '</span></div></div></button>'
+          ).join('') + '</div>';
+      }
+
+      // Step 1 — professional
+      if (b.step === 1 && svc) {
+        const list = eligiblePros();
+        main = list.length === 0
+          ? '<p class="text-sm text-muted">' + t('booking.noProfessionals') + '</p>'
+          : '<div class="grid gap-4 sm:grid-cols-2">' + list.map((p) => UI.professionalSelect(p, b.professionalId === p.id)).join('') + '</div>';
+      }
+
+      // Step 2 — date & time
+      if (b.step === 2 && svc) {
+        if (!calCursor) calCursor = b.date ? Query.dateFromYmd(b.date) : new Date();
+        const calHtml = UI.calendarGrid({ value: b.date, cursor: new Date(calCursor.getFullYear(), calCursor.getMonth(), 1), minToday: true });
+        const slotsHtml = b.date ? UI.timeSlotPicker(currentSlots(), b.time) : '<p class="py-10 text-center text-sm text-muted">' + t('booking.pickDateFirst') + '</p>';
+        main = '<div class="grid gap-8 lg:grid-cols-2">' +
+          '<div class="surface-card rounded-2xl border p-5">' + calHtml + '</div>' +
+          '<div class="surface-card rounded-2xl border p-5"><h4 class="mb-4 text-sm font-semibold text-heading">' + (b.date ? t('booking.pickTime') : t('booking.pickDateFirst')) + '</h4>' + slotsHtml + '</div></div>';
+      }
+
+      // Step 3 — details
+      if (b.step === 3) {
+        const c = b.contact;
+        main = '<form data-details class="mx-auto max-w-lg space-y-5">' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('booking.fields.name') + '</label><input data-field="name" value="' + c.name.replace(/"/g, '&quot;') + '" placeholder="' + t('booking.fields.namePlaceholder') + '" class="' + inputCls + '"/></div>' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('booking.fields.email') + '</label><input data-field="email" type="email" value="' + c.email.replace(/"/g, '&quot;') + '" placeholder="email@exemplo.com" class="' + inputCls + '"/></div>' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('booking.fields.phone') + '</label><input data-field="phone" value="' + c.phone.replace(/"/g, '&quot;') + '" placeholder="+55 11 90000-0000" class="' + inputCls + '"/></div>' +
+          '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + t('booking.fields.notes') + '</label><textarea data-field="notes" rows="3" placeholder="' + t('booking.fields.notesPlaceholder') + '" class="w-full rounded-lg border border-themed bg-card-bg px-3.5 py-2.5 text-sm text-body focus-ring surface-card placeholder:text-muted">' + c.notes + '</textarea></div>' +
+          '</form>';
+      }
+
+      // Step 4 — confirmation
+      if (b.step === 4 && svc && pro && b.date && b.time) {
+        const dateLabel = Query.dateFromYmd(b.date).toLocaleDateString(UI.lang(), { dateStyle: 'full' });
+        main = '<div class="mx-auto max-w-lg text-center"><span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success-50 text-success-600 dark:bg-success-500/15">' + icon('check-circle', { size: 34 }) + '</span>' +
+          '<h3 class="mt-5 text-xl font-bold text-heading">' + t('booking.confirmedTitle') + '</h3><p class="mt-2 text-sm text-muted">' + t('booking.confirmedDesc') + '</p>' +
+          '<div class="surface-card mt-6 rounded-2xl border p-5 text-left text-sm">' +
+          summaryRow(t('booking.steps.service'), svc.name) +
+          summaryRow(t('booking.steps.professional'), pro.name) +
+          summaryRow(t('common.date'), dateLabel) +
+          summaryRow(t('common.time'), b.time + ' · ' + UI.fmtDuration(svc.duration)) +
+          '<div class="mt-3 flex items-center justify-between border-t border-themed pt-3 text-base font-bold text-heading"><span>' + t('common.total') + '</span><span>' + UI.fmt(svc.price) + '</span></div></div>' +
+          '<button type="button" data-book-another class="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('booking.newBooking') + '</button></div>';
+      }
+
+      // Navigation (steps 0..3)
+      let nav = '';
+      if (b.step < 4) {
+        const nextBtn = b.step === 3
+          ? '<button type="button" data-confirm ' + (canNext() ? '' : 'disabled') + ' class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600 disabled:opacity-40">' + t('booking.confirm') + ' ' + icon('check', { size: 16, strokeWidth: 2.5 }) + '</button>'
+          : '<button type="button" data-next ' + (canNext() ? '' : 'disabled') + ' class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600 disabled:opacity-40">' + t('common.continue') + ' ' + icon('arrow-right', { size: 16 }) + '</button>';
+        nav = '<div class="mt-8 flex items-center justify-between gap-3">' +
+          '<button type="button" data-back ' + (b.step === 0 ? 'disabled' : '') + ' class="inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 disabled:opacity-40 dark:hover:bg-gray-800">' + icon('chevron-left', { size: 16 }) + ' ' + t('common.back') + '</button>' +
+          nextBtn + '</div>';
+      }
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">' +
+        '<div class="mb-10 text-center"><h1 class="text-title-sm font-bold text-heading">' + t('booking.title') + '</h1><p class="mt-3 text-muted">' + t('booking.subtitle') + '</p></div>' +
+        (b.step < 4 ? '<div class="mb-8">' + UI.stepIndicator(STEP_KEYS, b.step) + '</div>' : '') +
+        '<div>' + main + nav + '</div></div>';
+
+      bindWizard();
+    };
+
+    function bindWizard() {
+      const wrap = document.getElementById('tx-main');
+      wrap.querySelectorAll('[data-goto-step]').forEach((el) => el.addEventListener('click', () => { Salon.Booking.setStep(Number(el.getAttribute('data-goto-step'))); window.renderPage(); }));
+      wrap.querySelectorAll('[data-pick-service]').forEach((el) => el.addEventListener('click', () => { Salon.Booking.setService(Number(el.getAttribute('data-pick-service'))); Salon.Booking.next(); window.renderPage(); }));
+      wrap.querySelectorAll('[data-select-pro]').forEach((el) => el.addEventListener('click', () => { Salon.Booking.setProfessional(Number(el.getAttribute('data-select-pro'))); window.renderPage(); }));
+      wrap.querySelectorAll('[data-cal-nav]').forEach((el) => el.addEventListener('click', () => {
+        const dir = Number(el.getAttribute('data-cal-nav'));
+        calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + dir, 1);
+        window.renderPage();
+      }));
+      wrap.querySelectorAll('[data-cal-day]').forEach((el) => el.addEventListener('click', () => { Salon.Booking.setDate(el.getAttribute('data-cal-day')); window.renderPage(); }));
+      wrap.querySelectorAll('[data-slot]').forEach((el) => el.addEventListener('click', () => { Salon.Booking.setTime(el.getAttribute('data-slot')); window.renderPage(); }));
+      wrap.querySelectorAll('[data-field]').forEach((el) => el.addEventListener('input', () => {
+        const patch = {}; patch[el.getAttribute('data-field')] = el.value;
+        Salon.Booking.setContact(patch);
+        const btn = wrap.querySelector('[data-confirm]');
+        if (btn) btn.disabled = !canNext();
+      }));
+      const back = wrap.querySelector('[data-back]');
+      if (back) back.addEventListener('click', () => { Salon.Booking.back(); window.renderPage(); });
+      const next = wrap.querySelector('[data-next]');
+      if (next) next.addEventListener('click', () => { Salon.Booking.next(); window.renderPage(); });
+      const confirm = wrap.querySelector('[data-confirm]');
+      if (confirm) confirm.addEventListener('click', () => { handleConfirm(); window.renderPage(); });
+      const another = wrap.querySelector('[data-book-another]');
+      if (another) another.addEventListener('click', () => { Salon.Booking.reset(); calCursor = null; window.location.href = 'index.html'; });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

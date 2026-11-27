@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Comandas — Salão</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/salon.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let tab = 0;             // 0 = abertas, 1 = fechadas
+    let selectedId = null;
+    let payment = 'cartao';
+    let pickerTab = 0;
+
+    function openList() {
+      return Salon.get().commands.filter((c) => c.status === 'aberta');
+    }
+    function closedList() {
+      const todayKey = Query.ymd(new Date());
+      return Salon.get().commands.filter((c) => c.status === 'fechada' && c.closedAt && Query.ymd(new Date(c.closedAt)) === todayKey);
+    }
+    function currentList() {
+      return tab === 0 ? openList() : closedList();
+    }
+    function selectedCommand() {
+      const list = currentList();
+      const byId = Salon.get().commands.find((c) => c.id === selectedId);
+      if (byId && (tab === 0 ? byId.status === 'aberta' : true)) return byId;
+      return list.length ? list[0] : null;
+    }
+
+    function commandRow(c, active) {
+      const cli = Query.clientById(Salon.get().clients, c.clientId);
+      return '<button type="button" data-select-command="' + c.id + '" class="surface-card flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition ' +
+        (active ? 'border-brand-500 ring-1 ring-brand-500' : 'hover:border-brand-300') + '">' +
+        '<div class="min-w-0"><p class="truncate text-sm font-medium text-heading">' + (cli ? cli.name : '') + '</p><p class="text-xs text-muted">' + c.code + ' · ' + UI.fmtTime(c.openedAt) + '</p></div>' +
+        '<span class="shrink-0 text-sm font-semibold text-heading">' + UI.fmt(c.total) + '</span></button>';
+    }
+
+    function openItemPicker(cmd) {
+      const t = UI.t;
+      const st = Salon.get();
+      const services = st.services.filter((x) => x.active);
+      const products = st.products.filter((p) => p.active);
+      const svcTab = '<div class="space-y-2">' + services.map((s) =>
+        '<button type="button" data-pick-service="' + s.id + '" class="flex w-full items-center justify-between rounded-xl border border-themed p-3 text-left transition hover:border-brand-300"><span class="text-sm font-medium text-heading">' + s.name + '</span><span class="text-sm text-muted">' + UI.fmt(s.price) + '</span></button>'
+      ).join('') + '</div>';
+      const prodTab = '<div class="space-y-2">' + products.map((p) => UI.productRow(p, { add: true })).join('') + '</div>';
+      const body = UI.tabs([
+        { label: t('commands.addService'), icon: 'scissors', content: svcTab },
+        { label: t('commands.addProduct'), icon: 'shopping-bag', content: prodTab },
+      ], pickerTab);
+
+      let el = document.getElementById('picker-drawer');
+      if (el) el.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.drawer('picker-drawer', { title: t('commands.addItem'), body: body }));
+      UI.openDrawer('picker-drawer');
+      bindPicker(cmd.id);
+    }
+
+    function bindPicker(cmdId) {
+      const drawer = document.getElementById('picker-drawer');
+      if (!drawer) return;
+      drawer.querySelectorAll('[data-tab]').forEach((el) => el.addEventListener('click', () => {
+        pickerTab = Number(el.getAttribute('data-tab'));
+        const cmd = Salon.get().commands.find((c) => c.id === cmdId);
+        openItemPicker(cmd);
+      }));
+      drawer.querySelectorAll('[data-pick-service]').forEach((el) => el.addEventListener('click', () => {
+        Salon.addCommandItem(cmdId, 'servico', Number(el.getAttribute('data-pick-service')));
+        window.renderPage(); openItemPicker(Salon.get().commands.find((c) => c.id === cmdId));
+      }));
+      drawer.querySelectorAll('[data-add-product]').forEach((el) => el.addEventListener('click', () => {
+        Salon.addCommandItem(cmdId, 'produto', Number(el.getAttribute('data-add-product')));
+        window.renderPage(); openItemPicker(Salon.get().commands.find((c) => c.id === cmdId));
+      }));
+    }
+
+    function openNewModal() {
+      const t = UI.t, st = Salon.get();
+      const pros = st.professionals.filter((p) => p.active);
+      const sel = (label, name, options) =>
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading">' + label + '</label><select name="' + name + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body focus-ring">' +
+        options.map((o) => '<option value="' + o.v + '">' + o.l + '</option>').join('') + '</select></div>';
+      const body = '<form data-new class="space-y-4">' +
+        sel(t('commands.pickClient'), 'clientId', st.clients.map((c) => ({ v: c.id, l: c.name }))) +
+        sel(t('commands.pickProfessional'), 'professionalId', pros.map((p) => ({ v: p.id, l: p.name }))) + '</form>';
+      const footer =
+        '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-new-save class="h-10 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' + t('common.confirm') + '</button>';
+
+      let el = document.getElementById('new-modal');
+      if (el) el.remove();
+      document.body.insertAdjacentHTML('beforeend', UI.modal('new-modal', { title: t('commands.newCommand'), body: body, footer: footer, size: 'sm' }));
+      UI.openModal('new-modal');
+      document.querySelector('#new-modal [data-new-save]').addEventListener('click', () => {
+        const f = document.querySelector('#new-modal [data-new]');
+        const cmd = Salon.openCommand(Number(f.clientId.value), Number(f.professionalId.value));
+        selectedId = cmd.id;
+        tab = 0;
+        UI.closeModal('new-modal');
+        UI.notify(t('commands.created'), 'success');
+        window.renderPage();
+      });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const open = openList(), closed = closedList();
+      const list = currentList();
+      const selected = selectedCommand();
+      payment = 'cartao';
+
+      const tabsHead =
+        '<div class="flex gap-1 overflow-x-auto border-b border-themed no-scrollbar">' +
+        '<button type="button" data-tabset="0" class="-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ' + (tab === 0 ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:text-body') + '">' + t('commands.open') + ' (' + open.length + ')</button>' +
+        '<button type="button" data-tabset="1" class="-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ' + (tab === 1 ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:text-body') + '">' + t('commands.closed') + ' (' + closed.length + ')</button>' +
+        '</div>';
+
+      const listHtml = list.length === 0
+        ? UI.emptyState({ icon: 'receipt', title: tab === 0 ? t('commands.emptyOpen') : t('commands.emptyClosed') })
+        : list.map((c) => commandRow(c, selected && selected.id === c.id)).join('');
+
+      const ticketHtml = selected
+        ? UI.commandTicket(selected, { add: true, payment: payment })
+        : '<div class="surface-card flex h-full items-center justify-center rounded-2xl border">' + UI.emptyState({ icon: 'receipt', title: t('commands.select'), description: t('commands.selectDesc') }) + '</div>';
+
+      const action = '<button type="button" data-new class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 18 }) + ' ' + t('commands.newCommand') + '</button>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('commands.title'), subtitle: t('commands.subtitle'), action: action }) +
+        '<div class="grid gap-6 lg:grid-cols-[340px_1fr]">' +
+        '<div>' + tabsHead + '<div class="mt-4 space-y-2">' + listHtml + '</div></div>' +
+        '<div class="min-h-[28rem]">' + ticketHtml + '</div></div>';
+
+      bindPage(selected);
+    };
+
+    function bindPage(selected) {
+      const page = document.getElementById('page');
+      page.querySelector('[data-new]').addEventListener('click', openNewModal);
+      page.querySelectorAll('[data-tabset]').forEach((el) => el.addEventListener('click', () => { tab = Number(el.getAttribute('data-tabset')); selectedId = null; window.renderPage(); }));
+      page.querySelectorAll('[data-select-command]').forEach((el) => el.addEventListener('click', () => { selectedId = Number(el.getAttribute('data-select-command')); window.renderPage(); }));
+
+      if (!selected) return;
+      const ticket = page.querySelector('[data-command]');
+      if (!ticket) return;
+      const cmdId = selected.id;
+
+      const addBtn = ticket.querySelector('[data-add-item]');
+      if (addBtn) addBtn.addEventListener('click', () => { pickerTab = 0; openItemPicker(selected); });
+
+      ticket.querySelectorAll('[data-item-qty]').forEach((el) => el.addEventListener('change', () => {
+        Salon.setCommandItemQty(cmdId, Number(el.getAttribute('data-item-qty')), Number(el.value));
+        window.renderPage();
+      }));
+      ticket.querySelectorAll('[data-item-remove]').forEach((el) => el.addEventListener('click', () => {
+        Salon.removeCommandItem(cmdId, Number(el.getAttribute('data-item-remove')));
+        window.renderPage();
+      }));
+      const disc = ticket.querySelector('[data-discount]');
+      if (disc) disc.addEventListener('change', () => { Salon.setCommandDiscount(cmdId, Number(disc.value)); window.renderPage(); });
+
+      ticket.querySelectorAll('[data-pay]').forEach((el) => el.addEventListener('click', () => {
+        payment = el.getAttribute('data-pay');
+        ticket.querySelectorAll('[data-pay]').forEach((b) => {
+          const on = b.getAttribute('data-pay') === payment;
+          b.className = 'flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg border text-xs font-medium transition ' + (on ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/15' : 'border-themed text-body hover:border-brand-300');
+        });
+      }));
+
+      const closeBtn = ticket.querySelector('[data-close-command]');
+      if (closeBtn) closeBtn.addEventListener('click', () => {
+        const closed = Salon.closeCommand(cmdId, payment);
+        UI.notify(UI.t('commands.closed', { code: closed.code }), 'success');
+        tab = 1;
+        selectedId = cmdId;
+        window.renderPage();
+      });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

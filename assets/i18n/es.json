@@ -1,0 +1,406 @@
+{
+  "brand": "Studio Bella",
+  "common": {
+    "search": "Buscar",
+    "noResults": "No se encontraron resultados",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "continue": "Continuar",
+    "back": "Volver",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "remove": "Quitar",
+    "add": "Agregar",
+    "all": "Todos",
+    "none": "Ninguno",
+    "theme": "Tema",
+    "loading": "Cargando...",
+    "actions": "Acciones",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "at": "a las",
+    "of": "de",
+    "date": "Fecha",
+    "time": "Horario",
+    "total": "Total",
+    "minutes": "min",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "status": "Estado",
+    "name": "Nombre",
+    "price": "Precio",
+    "duration": "Duración",
+    "category": "Categoría",
+    "optional": "opcional"
+  },
+  "nav": {
+    "services": "Servicios",
+    "professionals": "Equipo",
+    "about": "Acerca",
+    "contact": "Contacto",
+    "login": "Entrar",
+    "book": "Reservar",
+    "dashboard": "Panel"
+  },
+  "appNav": {
+    "operation": "Operación",
+    "catalog": "Registros",
+    "insights": "Gestión",
+    "dashboard": "Panel",
+    "agenda": "Agenda",
+    "commands": "Comandas",
+    "services": "Servicios",
+    "professionals": "Equipo",
+    "clients": "Clientes",
+    "settings": "Ajustes",
+    "notifications": "Notificaciones",
+    "logout": "Salir",
+    "collapse": "Contraer menú",
+    "proTitle": "Recepción",
+    "proDesc": "Abre la agenda del día",
+    "openAgenda": "Abrir agenda"
+  },
+  "notifications": {
+    "newBooking": "Nueva reserva de {{name}}",
+    "commandClosed": "Comanda {{name}} cerrada",
+    "lowStock": "Stock bajo: {{name}}"
+  },
+  "auth": {
+    "loginTitle": "Entrar en Studio Bella",
+    "loginSubtitle": "Accede a la agenda y las comandas de tu salón.",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Empieza a gestionar tu salón en minutos.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "name": "Nombre completo",
+    "salon": "Nombre del salón",
+    "remember": "Mantener sesión",
+    "forgot": "¿Olvidaste la contraseña?",
+    "loginCta": "Entrar",
+    "registerCta": "Crear cuenta",
+    "loggingIn": "Entrando...",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "hasAccount": "¿Ya tienes una cuenta?",
+    "loginLink": "Entrar",
+    "loginError": "No se pudo entrar. Inténtalo de nuevo.",
+    "loginSuccess": "¡Bienvenido de nuevo!",
+    "registerSuccess": "¡Cuenta creada con éxito!",
+    "demoTitle": "Cuenta demo",
+    "demoHint": "Cualquier correo y contraseña funcionan en este demo.",
+    "terms": "Acepto los términos de uso"
+  },
+  "validation": {
+    "required": "Campo obligatorio",
+    "email": "Correo inválido",
+    "min": "Demasiado corto"
+  },
+  "categories": {
+    "corte": "Corte",
+    "barba": "Barba",
+    "coloracao": "Coloración",
+    "manicure": "Manicura",
+    "escova": "Brushing"
+  },
+  "specialties": {
+    "hairstylist": "Estilista",
+    "barber": "Barbero",
+    "colorist": "Colorista",
+    "manicurist": "Manicurista",
+    "esthetician": "Esteticista",
+    "therapist": "Terapeuta"
+  },
+  "appointmentStatuses": {
+    "agendado": "Agendado",
+    "confirmado": "Confirmado",
+    "em_atendimento": "En atención",
+    "concluido": "Completado",
+    "cancelado": "Cancelado"
+  },
+  "commandStatuses": {
+    "aberta": "Abierta",
+    "fechada": "Cerrada"
+  },
+  "payment": {
+    "dinheiro": "Efectivo",
+    "cartao": "Tarjeta",
+    "pix": "Pix"
+  },
+  "loyalty": {
+    "bronze": "Bronce",
+    "silver": "Plata",
+    "gold": "Oro",
+    "points": "pts"
+  },
+  "calendar": {
+    "weekdays": ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Agenda + Comandas para salones y barberías",
+      "title": "La agenda de tu salón, sin complicaciones",
+      "subtitle": "Reserva en línea, organiza al equipo, controla comandas y fideliza clientes — todo en un solo lugar.",
+      "ctaPrimary": "Reserva tu turno",
+      "ctaSecondary": "Ver servicios",
+      "note": "Atención de lunes a sábado."
+    },
+    "stats": {
+      "clients": "Clientes atendidos",
+      "professionals": "Profesionales",
+      "rating": "Valoración media",
+      "years": "Años de historia"
+    },
+    "servicesTitle": "Nuestros servicios",
+    "servicesSubtitle": "Cuidado completo para cabello, barba, uñas y más.",
+    "viewAll": "Ver todos los servicios",
+    "teamTitle": "Conoce al equipo",
+    "teamSubtitle": "Profesionales con experiencia listos para cuidarte.",
+    "galleryTitle": "Galería",
+    "gallerySubtitle": "Un vistazo a nuestro trabajo y a nuestro espacio.",
+    "how": {
+      "title": "Cómo funciona",
+      "step1": { "title": "Elige el servicio", "desc": "Mira los servicios y elige el que necesitas." },
+      "step2": { "title": "Elige profesional y horario", "desc": "Consulta la disponibilidad y reserva en segundos." },
+      "step3": { "title": "Solo preséntate", "desc": "Recibe la confirmación y ven a tu cita." }
+    },
+    "testimonials": {
+      "title": "Lo que dicen los clientes",
+      "t1": "Atención impecable y profesionales que entienden lo que quieres.",
+      "t2": "Reservar por el sitio es rapidísimo. Nunca más hice fila.",
+      "t3": "Ambiente acogedor y resultado siempre por encima de lo esperado."
+    },
+    "hours": {
+      "title": "Horario y dirección",
+      "weekdays": "Lunes a viernes",
+      "weekdaysTime": "09:00 — 20:00",
+      "saturday": "Sábado",
+      "saturdayTime": "09:00 — 16:00",
+      "sunday": "Domingo",
+      "sundayTime": "Cerrado",
+      "address": "Calle de las Flores, 123 — Centro, São Paulo"
+    },
+    "cta": {
+      "title": "¿Listo para tu próxima cita?",
+      "subtitle": "Reserva en unos clics y asegura el mejor horario.",
+      "button": "Reservar ahora"
+    },
+    "footer": {
+      "tagline": "Salón y barbería con agenda en línea, equipo especializado y la atención que mereces.",
+      "rights": "Todos los derechos reservados.",
+      "docs": "Servicios",
+      "help": "Ayuda",
+      "privacy": "Privacidad"
+    }
+  },
+  "services": {
+    "title": "Servicios",
+    "subtitle": "Elige un servicio y reserva tu turno.",
+    "book": "Reservar",
+    "allCategories": "Todas las categorías",
+    "empty": "No se encontraron servicios."
+  },
+  "professionals": {
+    "title": "Equipo",
+    "subtitle": "Conoce a quien va a cuidarte.",
+    "empty": "No se encontraron profesionales."
+  },
+  "booking": {
+    "title": "Reservar turno",
+    "subtitle": "Reserva tu horario en pocos pasos.",
+    "steps": {
+      "service": "Servicio",
+      "professional": "Profesional",
+      "datetime": "Fecha y hora",
+      "details": "Tus datos",
+      "confirm": "Confirmación"
+    },
+    "pickTime": "Elige un horario",
+    "pickDateFirst": "Selecciona una fecha al lado",
+    "noProfessionals": "Ningún profesional disponible para este servicio.",
+    "noSlots": "Sin horarios este día",
+    "noSlotsDesc": "El profesional no atiende en la fecha elegida.",
+    "fullDay": "Día completo",
+    "fullDayDesc": "No hay horarios libres. Prueba otra fecha.",
+    "fields": {
+      "name": "Nombre",
+      "namePlaceholder": "Tu nombre completo",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "notes": "Observaciones",
+      "notesPlaceholder": "¿Alguna preferencia u observación?"
+    },
+    "confirm": "Confirmar reserva",
+    "success": "¡Reserva confirmada!",
+    "confirmedTitle": "¡Todo listo!",
+    "confirmedDesc": "Tu horario está reservado. Enviamos la confirmación por correo.",
+    "newBooking": "Hacer otra reserva"
+  },
+  "about": {
+    "title": "Acerca de Studio Bella",
+    "subtitle": "Belleza, cuidado y bienestar desde 2014.",
+    "body1": "Nacimos para unir técnica y calidez en cada atención. Nuestro equipo lo forman profesionales apasionados por lo que hacen.",
+    "body2": "Invertimos en productos de calidad y formación continua para entregar siempre el mejor resultado — del corte clásico a la coloración más atrevida.",
+    "values": {
+      "title": "Nuestros valores",
+      "care": { "title": "Cuidado", "desc": "Cada cliente es único y merece atención dedicada." },
+      "quality": { "title": "Calidad", "desc": "Productos premium y técnicas actualizadas." },
+      "trust": { "title": "Confianza", "desc": "Transparencia y respeto en cada visita." }
+    }
+  },
+  "contact": {
+    "title": "Contáctanos",
+    "subtitle": "¿Dudas, alianzas o reservas? Estamos aquí.",
+    "form": { "name": "Nombre", "email": "Correo", "message": "Mensaje", "send": "Enviar mensaje", "sent": "¡Mensaje enviado! Pronto nos pondremos en contacto." },
+    "info": { "title": "Información", "phone": "Teléfono", "email": "Correo", "address": "Dirección" }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "subtitle": "Visión general del día en el salón.",
+    "kpis": {
+      "appointments": "Citas hoy",
+      "revenue": "Facturación (hoy)",
+      "avgTicket": "Ticket promedio",
+      "occupancy": "Ocupación"
+    },
+    "revenueChart": "Facturación por período",
+    "topServices": "Servicios más pedidos",
+    "todayAgenda": "Agenda de hoy",
+    "openCommands": "Comandas abiertas",
+    "occupancyByPro": "Ocupación por profesional",
+    "commissions": "Comisiones",
+    "noOpenCommands": "Ninguna comanda abierta.",
+    "noAppointmentsToday": "Sin citas para hoy.",
+    "viewAgenda": "Ver agenda",
+    "viewCommands": "Ver comandas"
+  },
+  "agenda": {
+    "title": "Agenda",
+    "subtitle": "Citas del día por profesional.",
+    "newAppointment": "Nueva cita",
+    "today": "Hoy",
+    "nowLine": "La grilla muestra la agenda del día de 08:00 a 21:00.",
+    "modal": {
+      "createTitle": "Nueva cita",
+      "editTitle": "Editar cita",
+      "client": "Cliente",
+      "service": "Servicio",
+      "professional": "Profesional",
+      "date": "Fecha",
+      "time": "Horario",
+      "notes": "Observaciones",
+      "created": "Cita creada",
+      "updated": "Cita actualizada"
+    },
+    "actions": {
+      "confirm": "Confirmar",
+      "start": "Iniciar atención",
+      "openCommand": "Abrir comanda",
+      "viewCommand": "Ver comanda",
+      "cancel": "Cancelar",
+      "complete": "Completar"
+    },
+    "startedCommand": "Atención iniciada — comanda {{code}} abierta."
+  },
+  "commands": {
+    "title": "Comandas",
+    "subtitle": "Atenciones abiertas y cerradas.",
+    "tabs": { "open": "Abiertas", "closed": "Cerradas" },
+    "open": "Abiertas",
+    "closed": "Cerradas",
+    "empty": "Sin ítems en la comanda.",
+    "emptyOpen": "Ninguna comanda abierta.",
+    "emptyClosed": "Ninguna comanda cerrada hoy.",
+    "select": "Selecciona una comanda",
+    "selectDesc": "Elige una comanda a la izquierda para ver los detalles.",
+    "professional": "Profesional",
+    "openedAt": "abierta",
+    "addItem": "Agregar ítem",
+    "addService": "Agregar servicio",
+    "addProduct": "Agregar producto",
+    "subtotal": "Subtotal",
+    "discount": "Descuento",
+    "total": "Total",
+    "close": "Cerrar comanda (pago)",
+    "closed": "¡Comanda {{code}} cerrada con éxito!",
+    "paidWith": "Pagado con",
+    "kind": { "servico": "Servicio", "produto": "Producto" },
+    "newCommand": "Nueva comanda",
+    "pickClient": "Cliente",
+    "pickProfessional": "Profesional",
+    "created": "Comanda abierta"
+  },
+  "products": {
+    "stock": "Stock",
+    "title": "Productos"
+  },
+  "servicesAdmin": {
+    "title": "Servicios",
+    "subtitle": "Gestiona el catálogo de servicios.",
+    "new": "Nuevo servicio",
+    "edit": "Editar servicio",
+    "create": "Crear servicio",
+    "fields": { "name": "Nombre", "category": "Categoría", "duration": "Duración (min)", "price": "Precio", "description": "Descripción" },
+    "saved": "Servicio guardado",
+    "cols": { "service": "Servicio", "category": "Categoría", "duration": "Duración", "price": "Precio", "status": "Estado" }
+  },
+  "professionalsAdmin": {
+    "title": "Equipo",
+    "subtitle": "Personal, horarios y comisiones.",
+    "new": "Nuevo profesional",
+    "edit": "Editar profesional",
+    "fields": { "name": "Nombre", "specialty": "Especialidad", "commission": "Comisión (%)", "bio": "Bio" },
+    "saved": "Profesional guardado",
+    "cols": { "professional": "Profesional", "specialty": "Especialidad", "rating": "Valoración", "commission": "Comisión", "status": "Estado" },
+    "schedule": "Horario de trabajo"
+  },
+  "clients": {
+    "title": "Clientes",
+    "subtitle": "Base de clientes, historial y fidelidad.",
+    "new": "Nuevo cliente",
+    "fields": { "name": "Nombre", "email": "Correo", "phone": "Teléfono", "notes": "Observaciones" },
+    "saved": "Cliente guardado",
+    "cols": { "client": "Cliente", "contact": "Contacto", "loyalty": "Fidelidad", "since": "Cliente desde" },
+    "ficha": {
+      "title": "Ficha del cliente",
+      "history": "Historial de atenciones",
+      "noHistory": "Ninguna atención registrada.",
+      "loyalty": "Puntos de fidelidad",
+      "since": "Cliente desde"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Configura tu perfil, el salón y las preferencias.",
+    "tabs": { "profile": "Perfil", "salon": "Salón", "notifications": "Notificaciones" },
+    "profile": { "title": "Datos del perfil", "name": "Nombre", "email": "Correo", "role": "Función", "saved": "Perfil actualizado" },
+    "salon": { "title": "Datos del salón", "name": "Nombre del salón", "cnpj": "RUC/CNPJ", "phone": "Teléfono", "address": "Dirección", "currency": "Moneda", "saved": "Salón actualizado" },
+    "notifications": {
+      "title": "Notificaciones",
+      "newBooking": "Avisar sobre nuevas reservas",
+      "newBookingDesc": "Recibe un aviso cuando un cliente reserve en línea.",
+      "reminders": "Recordatorios de cita",
+      "remindersDesc": "Envía un recordatorio al cliente antes del horario.",
+      "dailySummary": "Resumen diario",
+      "dailySummaryDesc": "Recibe un resumen del día al cerrar."
+    },
+    "saved": "Cambios guardados"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Usamos cookies para mejorar tu experiencia.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "desc": "La página que buscas no existe o fue movida.",
+    "back": "Volver al panel",
+    "home": "Ir al inicio"
+  }
+}
